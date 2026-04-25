@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syed Nazmus Zawad | Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --indigo: #6366f1;
+            --pink: #ec4899;
+            --cyan: #22d3ee;
+            --amber: #f59e0b;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --glass: rgba(15, 23, 42, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        h1, h2, h3, .nav-logo {
+            font-family: 'Syne', sans-serif;
+        }
+
+        /* --- Noise Overlay --- */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* --- Custom Scrollbar --- */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--indigo), var(--pink));
+            border-radius: 10px;
+        }
+
+        /* --- Particle Canvas --- */
+        #particle-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            z-index: -1;
+            width: 100%; height: 100%;
+        }
+
+        /* --- Loading Screen --- */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-color);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease;
+        }
+        .loader-initials {
+            font-size: 4rem;
+            font-family: 'Syne';
+            background: linear-gradient(45deg, var(--indigo), var(--pink), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+        .loader-bar-container {
+            width: 200px;
+            height: 4px;
+            background: #1e293b;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .loader-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, var(--indigo), var(--pink));
+            transition: width 1.5s ease-in-out;
+        }
+
+        /* --- Custom Cursor --- */
+        #cursor {
+            width: 10px; height: 10px;
+            background: var(--cyan);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10001;
+            box-shadow: 0 0 15px var(--cyan);
+            transform: translate(-50%, -50%);
+        }
+        #cursor-ring {
+            width: 40px; height: 40px;
+            border: 2px solid var(--pink);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10001;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out;
+        }
+
+        /* --- Navbar --- */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 1.5rem 10%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .nav-logo { font-size: 1.5rem; letter-spacing: -1px; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px; left: 0;
+            width: 0; height: 2px;
+            background: var(--cyan);
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* --- Hero Section --- */
+        section { padding: 100px 10%; min-height: 100vh; }
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 150px;
+        }
+        .hero-content { flex: 1; }
+        .shimmer-name {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, #fff, #6366f1, #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 4s linear infinite;
+        }
+        @keyframes shimmer { to { background-position: 200% center; } }
+        
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+
+        .cta-group { display: flex; gap: 1rem; }
+        .btn {
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+        }
+        .btn-primary { background: var(--indigo); color: white; }
+        .btn-secondary { border: 1px solid var(--pink); color: var(--pink); }
+        .btn:hover { transform: translateY(-5px) scale(1.05); }
+
+        /* 3D Floating Card */
+        .hero-visual {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+            perspective: 1000px;
+        }
+        .floating-card {
+            width: 320px;
+            background: rgba(255,255,255,0.05);
+            padding: 30px;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transform-style: preserve-3d;
+            animation: float 6s ease-in-out infinite;
+            backdrop-filter: blur(5px);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotateX(5deg) rotateY(-5deg); }
+            50% { transform: translateY(-20px) rotateX(-5deg) rotateY(5deg); }
+        }
+        .stat-item { margin-bottom: 20px; }
+        .stat-val { font-size: 1.8rem; font-weight: 800; color: var(--cyan); display: block; }
+        .stat-label { font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; }
+
+        /* --- Experience (Timeline) --- */
+        .section-title { font-size: 3rem; margin-bottom: 3rem; text-align: center; }
+        .timeline { position: relative; max-width: 1000px; margin: 0 auto; }
+        .timeline::after {
+            content: '';
+            position: absolute;
+            left: 50%; top: 0; width: 2px; height: 100%;
+            background: linear-gradient(to bottom, var(--indigo), var(--pink));
+            transform: translateX(-50%);
+        }
+        .timeline-item {
+            width: 45%;
+            padding: 30px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            margin-bottom: 40px;
+            position: relative;
+            transition: 0.4s;
+            opacity: 0; transform: translateY(30px);
+        }
+        .timeline-item.reveal { opacity: 1; transform: translateY(0); }
+        .timeline-item:hover {
+            background: rgba(255,255,255,0.07);
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.2);
+        }
+        .timeline-item:nth-child(even) { margin-left: 55%; }
+        .timeline-item:nth-child(odd) { text-align: right; }
+        .timeline-date { color: var(--amber); font-weight: bold; font-size: 0.9rem; }
+
+        /* --- Skills --- */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+        .skill-bar-container { margin-bottom: 20px; }
+        .skill-info { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .skill-progress {
+            height: 10px; background: #1e293b; border-radius: 5px; overflow: hidden;
+        }
+        .skill-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--cyan), var(--indigo));
+            transition: width 1.5s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+        }
+        .tech-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+        .chip {
+            background: rgba(255,255,255,0.1);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.3s;
+        }
+        .chip:hover { background: var(--pink); border-color: var(--pink); }
+
+        /* --- Awards/Projects Card --- */
+        .awards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+        }
+        .award-card {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: 0.4s;
+        }
+        .award-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: 0.6s;
+        }
+        .award-card:hover::before { left: 100%; }
+        .award-card:hover { transform: translateY(-10px); }
+        .award-emoji { font-size: 2rem; margin-bottom: 15px; display: block; }
+        .award-tag {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--indigo);
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        /* --- Education & Languages --- */
+        .edu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .edu-card {
+            background: rgba(255,255,255,0.02);
+            border-left: 4px solid var(--amber);
+            padding: 20px;
+            border-radius: 0 15px 15px 0;
+        }
+
+        /* --- Contact --- */
+        .contact-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+        .avatar-container {
+            position: relative;
+            width: 150px; height: 150px;
+        }
+        .avatar-ripple {
+            position: absolute;
+            inset: 0;
+            border: 2px solid var(--cyan);
+            border-radius: 50%;
+            animation: ripple 2s linear infinite;
+        }
+        @keyframes ripple {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .avatar-container img {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            position: relative;
+            z-index: 10;
+            border: 4px solid var(--bg-color);
+        }
+
+        footer {
+            padding: 50px 10%;
+            text-align: center;
+            color: var(--text-dim);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero { flex-direction: column; text-align: center; }
+            .hero-visual { justify-content: center; margin-top: 50px; }
+            .shimmer-name { font-size: 3rem; }
+            .timeline::after { left: 20px; }
+            .timeline-item { width: 90%; margin-left: 40px !important; text-align: left !important; }
+            .edu-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="loader-initials">SNZ</div>
+        <div class="loader-bar-container">
+            <div class="loader-bar"></div>
+        </div>
+    </div>
+
+    <div id="cursor"></div>
+    <div id="cursor-ring"></div>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <nav>
+        <div class="nav-logo">SYED.ZAWAD</div>
+        <ul class="nav-links">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#experience">Experience</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#awards">Impact</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <h1 class="shimmer-name">Syed Nazmus Zawad</h1>
+            <p class="subtitle">Results-driven professional with a focus on <strong>STEM Education</strong>, <strong>E-Commerce Management</strong>, and <strong>Social Impact</strong>[cite: 8, 33]. Transforming education for 500,000+ students nationwide[cite: 29].</p>
+            <div class="cta-group">
+                <a href="#contact" class="btn btn-primary">Get In Touch</a>
+                <a href="#experience" class="btn btn-secondary">View Journey</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="floating-card">
+                <div class="stat-item">
+                    <span class="stat-val">500K+</span>
+                    <span class="stat-label">Students Mentored [cite: 29]</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-val">23+</span>
+                    <span class="stat-label">STEM Events Organized [cite: 14]</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-val">5+</span>
+                    <span class="stat-label">Science Textbooks Published [cite: 27]</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="experience">
+        <h2 class="section-title">Professional Journey</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <span class="timeline-date">2024 - Present</span>
+                <h3>Program Executive</h3>
+                <p>EMK Center (US Embassy Dhaka) [cite: 13]</p>
+                <p style="color: var(--text-dim); margin-top:10px;">Managed 23+ STEM events, connecting 2,500+ attendees with industry leaders while reducing costs by 15%[cite: 14, 15].</p>
+            </div>
+            <div class="timeline-item">
+                <span class="timeline-date">2018 - Present</span>
+                <h3>Sr. Instructor & Content Creator</h3>
+                <p>Udvash [cite: 24, 25]</p>
+                <p style="color: var(--text-dim); margin-top:10px;">Developed 200+ educational materials and mentored half a million students in Physics, Math, and ICT[cite: 26, 29].</p>
+            </div>
+            <div class="timeline-item">
+                <span class="timeline-date">2023 (Internship)</span>
+                <h3>Yarn Production Intern</h3>
+                <p>Square Textiles [cite: 18, 19]</p>
+                <p style="color: var(--text-dim); margin-top:10px;">Improved production efficiency by 10% and facilitated a 15% reduction in machinery downtime[cite: 20, 21].</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills">
+        <h2 class="section-title">Expertise</h2>
+        <div class="skills-grid">
+            <div class="skill-category">
+                <h3>Core Competencies</h3>
+                <div class="skill-bar-container">
+                    <div class="skill-info"><span>Project Management</span><span>95%</span></div>
+                    <div class="skill-progress"><div class="skill-fill" data-width="95%"></div></div>
+                </div>
+                <div class="skill-bar-container">
+                    <div class="skill-info"><span>Content Development</span><span>90%</span></div>
+                    <div class="skill-progress"><div class="skill-fill" data-width="90%"></div></div>
+                </div>
+                <div class="skill-bar-container">
+                    <div class="skill-info"><span>Event Strategy</span><span>85%</span></div>
+                    <div class="skill-progress"><div class="skill-fill" data-width="85%"></div></div>
+                </div>
+            </div>
+            <div class="skill-category">
+                <h3>Technical Stack</h3>
+                <div class="tech-chips">
+                    <span class="chip">Python</span>
+                    <span class="chip">Power BI [cite: 79]</span>
+                    <span class="chip">Microsoft Office [cite: 77]</span>
+                    <span class="chip">Adobe Photoshop [cite: 78]</span>
+                    <span class="chip">Adobe Illustrator [cite: 78]</span>
+                    <span class="chip">Social Media Management [cite: 79]</span>
+                    <span class="chip">RapidMiner [cite: 82]</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="awards">
+        <h2 class="section-title">Awards & Impact</h2>
+        <div class="awards-grid">
+            <div class="award-card">
+                <span class="award-emoji">🌏</span>
+                <span class="award-tag">Global Selection</span>
+                <h3>ASEF Youth Summit 6.0</h3>
+                <p>Selected as the only participant from Bangladesh among 10,000+ applicants to innovate on Society 5.0 in Osaka, Japan [cite: 63-66].</p>
+            </div>
+            <div class="award-card">
+                <span class="award-emoji">🎓</span>
+                <span class="award-tag">EdTech Founder</span>
+                <h3>Bondi Pathshala</h3>
+                <p>Co-founded an EdTech platform delivering education to 50,000+ students annually with an 80% growth rate [cite: 116-118].</p>
+            </div>
+            <div class="award-card">
+                <span class="award-emoji">🏆</span>
+                <span class="award-tag">Strategy</span>
+                <h3>Texbiz 4.0 Winner</h3>
+                <p>Led team to victory in the BUTEX Business Club strategy competition, showcasing industrial innovation[cite: 106, 107].</p>
+            </div>
+            <div class="award-card">
+                <span class="award-emoji">🎖️</span>
+                <span class="award-tag">Leadership</span>
+                <h3>UNLEASH Global Talent</h3>
+                <p>Selected from 19,000 global applicants (India 2022) for creative problem-solving and sustainability[cite: 69, 70].</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="education">
+        <h2 class="section-title">Education</h2>
+        <div class="edu-grid">
+            <div class="edu-card">
+                <h3>M.Sc. in E-Commerce Management</h3>
+                <p><strong>Wuhan University, China</strong> [cite: 32]</p>
+                <p>2025 - 2027 | EQF Level 7 [cite: 31, 33]</p>
+            </div>
+            <div class="edu-card">
+                <h3>B.Sc. in Textile Engineering</h3>
+                <p><strong>Bangladesh University of Textiles</strong> [cite: 46]</p>
+                <p>2018 - 2023 | EQF Level 6 [cite: 45, 47]</p>
+            </div>
+        </div>
+        
+        <h3 style="margin: 50px 0 30px; text-align: center;">Languages</h3>
+        <div class="tech-chips" style="justify-content: center;">
+            <span class="chip">Bengali (Native) [cite: 56]</span>
+            <span class="chip">English (C1 Proficient) [cite: 59]</span>
+            <span class="chip">Chinese (HSK 2) [cite: 61]</span>
+            <span class="chip">Hindi & Urdu (Intermediate) [cite: 61]</span>
+        </div>
+    </section>
+
+    <section id="contact">
+        <h2 class="section-title">Get In Touch</h2>
+        <div class="contact-content">
+            <div class="avatar-container">
+                <div class="avatar-ripple"></div>
+                <img src="https://ui-avatars.com/api/?name=Syed+Zawad&background=6366f1&color=fff&size=150" alt="Syed Nazmus Zawad">
+            </div>
+            <div style="text-align: center;">
+                <p style="font-size: 1.5rem; margin-bottom: 10px;">syednazmuszawad@gmail.com [cite: 3]</p>
+                <p style="color: var(--text-dim);">Wuhan University, Hubei, China [cite: 6]</p>
+                <div class="tech-chips" style="justify-content: center; margin-top: 20px;">
+                    <a href="https://www.linkedin.com/in/syed-nazmus-zawad/" target="_blank" class="chip" style="text-decoration:none; color:inherit;">LinkedIn [cite: 6]</a>
+                    <span class="chip">WhatsApp: +8801714211161 [cite: 6]</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Syed Nazmus Zawad. Crafted for Innovation & Excellence.</p>
+    </footer>
+
+    <script>
+        // Loading Logic
+        window.addEventListener('load', () => {
+            const bar = document.querySelector('.loader-bar');
+            bar.style.width = '100%';
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loader').style.display = 'none';
+                }, 800);
+            }, 1500);
+        });
+
+        // Particle System
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(99, 102, 241, 0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.update();
+                p.draw();
+                for (let j = index + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 100) {
+                        ctx.strokeStyle = `rgba(236, 72, 153, ${0.2 * (1 - dist/100)})`;
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        const ring = document.getElementById('cursor-ring');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            setTimeout(() => {
+                ring.style.left = e.clientX + 'px';
+                ring.style.top = e.clientY + 'px';
+            }, 50);
+        });
+
+        // Intersection Observer for Skills and Timeline
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    if (entry.target.classList.contains('skill-fill')) {
+                        entry.target.style.width = entry.target.dataset.width;
+                    } else {
+                        entry.target.classList.add('reveal');
+                    }
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.skill-fill, .timeline-item').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
